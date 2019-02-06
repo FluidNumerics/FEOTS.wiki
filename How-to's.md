@@ -1,5 +1,14 @@
 # How-to's
 
+## How do I enable volume correction terms ?
+Currently, volume correction is a feature that is in development. By default, this feature is disabled.
+
+To enable the volume correction feature, you will need to set
+```
+export VOLUME_CORRECTION=yes
+```
+in your `build/FEOTS_Settings` file and compile the FEOTS binaries again.
+
 ## Setting up tracer masks for regional simulation
 If you want to customize your regional domain selection, or set locations to prescribe tracer values, you will want to know how to set trace masks appropriately.
 
