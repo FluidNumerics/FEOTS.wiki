@@ -27,6 +27,39 @@ The following rules apply for setting up your mask :
 The following rules apply for constructing your region from your given mask : 
 * [Boundary Cells] If an excluded cell abuts an included active cell, it is marked as a boundary cell. A boundary cell is a prescribed cell with a prescribed value of zero. This is equivalent to setting a radiation boundary condition on the faces shared between active cells and boundary cells.
 
+## Setting up Source (Relaxation) Terms
+FEOTS allows you to set up relaxation fields and factors for each tracer. The tendency due to these terms is
+
+```
+dT/dt = r*( T_{source} - T )
+```
+where `T` is the tracer density, `r` is the relaxation factor, and `T_{source}` is the field that you want to relax to. The relaxation factor has units of inverse time; when `r=0`, the tracer will never be relaxed to `T_{source}`. It is recommended, for stability reasons, that `r < 1/(2*dt) `, where `dt` is the time step.
+
+To add a relaxation field, you can add something similar to the code snippet below to your FEOTSInitialize.F90
+```
+      r_max = 1.0_prec/3600.0_prec
+      x_c   = 45.0_prec ! Longitude for source location
+      y_c   = 45.0_prec ! Latitude for source location
+      L     = 0.5_prec  ! Width of source distribution
+
+      DO k = 1, myFeots % mesh % nZ  
+
+         z = myFeots % mesh % z(k)
+
+         DO j = 1, myFeots % mesh % nY
+            DO i = 1, myFeots % mesh % nX 
+ 
+               x = myFeots % mesh % tLon(i,j)
+               y = myFeots % mesh % tLat(i,j)
+
+               myFeots % nativeSol % source(i,j,k,:)  = 1.0_prec
+               myFeots % nativeSol % rFac(i,j,k,:)    = r_max*exp( -((x-x_c)**2 +(y-y_c)**2)/L**2 )
+
+            ENDDO
+         ENDDO
+      ENDDO
+```
+
 ## Generate regional operators from global operators
 
 ## Running a forward mode offline simulation
